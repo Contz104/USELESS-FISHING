@@ -1,5 +1,7 @@
 # USELESS FISHING v1.0.0
 
+**[▶ Play Now on GitHub Pages](https://contz104.github.io/USELESS-FISHING/)**
+
 A colorful, funny, intentionally ridiculous 2D pixel-art casual fishing game built with pure **HTML5, CSS3, JavaScript, Canvas API, and LocalStorage**.
 
 Catch refrigerators, old shoes, washing machines, office chairs, UFO parts, aliens, and even **The Entire Moon** instead of normal fish!

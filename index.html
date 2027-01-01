@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>USELESS FISHING</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP HUD -->
+    <header class="top-hud">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true"></div>
+        <div class="brand-text">
+          <h1 class="game-title">USELESS FISHING</h1>
+          <span id="hud-location-name" class="location-pill">Normal Pond</span>
+        </div>
+      </div>
+
+      <div class="stats-group">
+        <div class="hud-chip cash-chip" title="Cash">
+          <span class="chip-icon coin-icon" aria-hidden="true">$</span>
+          <span id="hud-cash" class="chip-value">0</span>
+        </div>
+        <div class="hud-chip level-chip" title="Player Level">
+          <span class="chip-label">LV</span>
+          <span id="hud-level" class="chip-value">1</span>
+          <div class="exp-bar-wrap" aria-label="EXP progress">
+            <div id="hud-exp-bar" class="exp-bar-fill"></div>
+          </div>
+        </div>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+          <span class="pixel-gear">⚙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ACTIVE EVENT / ANNOUNCEMENT STRIP -->
+    <div id="event-banner" class="event-banner hidden" role="status" aria-live="polite">
+      <span id="event-banner-icon" class="event-icon">✨</span>
+      <span id="event-banner-text" class="event-text">Event Active!</span>
+      <span id="event-banner-timer" class="event-timer">30s</span>
+    </div>
+
+    <!-- CENTER STAGE -->
+    <main class="stage-area">
+      <div class="canvas-frame">
+        <canvas id="game-canvas" width="320" height="180" aria-label="Useless Fishing pixel art scene"></canvas>
+
+        <!-- Bite Alert Overlay -->
+        <div id="bite-alert" class="bite-alert hidden" aria-live="assertive">
+          <div class="bite-exclamation">!</div>
+          <div class="bite-label">BITE! REEL NOW!</div>
+        </div>
+
+        <!-- Dialogue Bubble -->
+        <div id="dialogue-box" class="dialogue-box" aria-live="polite">
+          <span id="dialogue-text">The pond looks suspiciously full of furniture...</span>
+        </div>
+
+        <!-- Top-right quick HUD inside scene -->
+        <div class="scene-badges">
+          <div id="streak-badge" class="scene-badge hidden">
+            <span>🔥</span> <span id="hud-streak">0</span>
+          </div>
+          <button id="btn-auto-toggle" class="scene-badge auto-badge" type="button" title="Toggle Auto Fishing">
+            <span>🤖</span> <span id="auto-status-text">AUTO: OFF</span>
+          </button>
+          <button id="btn-missions" class="scene-badge mission-badge" type="button" title="Missions & Achievements">
+            <span>★</span> <span id="mission-badge-count">0</span>
+          </button>
+          <button id="btn-stats" class="scene-badge stats-badge" type="button" title="Fishing Stats">
+            <span>📊</span>
+          </button>
+        </div>
+
+        <!-- Reel Timing Meter -->
+        <div id="reel-meter" class="reel-meter hidden">
+          <div class="reel-track">
+            <div class="reel-sweet-spot" id="reel-sweet-spot"></div>
+            <div class="reel-cursor" id="reel-cursor"></div>
+          </div>
+          <div class="reel-hint">TAP REEL IN THE GOLD ZONE FOR CRIT!</div>
+        </div>
+
+        <!-- Catch Reveal Overlay -->
+        <div id="catch-overlay" class="catch-overlay hidden" role="dialog" aria-modal="false">
+          <div id="catch-card" class="catch-card rarity-common">
+            <div id="catch-new-badge" class="catch-new-badge hidden">NEW DISCOVERY!</div>
+            <div id="catch-crit-badge" class="catch-crit-badge hidden">CRITICAL CATCH!</div>
+            <div id="catch-rarity-label" class="catch-rarity-label">COMMON</div>
+            <div class="catch-sprite-wrap">
+              <div id="catch-glow" class="catch-glow"></div>
+              <canvas id="catch-sprite-canvas" width="64" height="64"></canvas>
+            </div>
+            <h2 id="catch-item-name" class="catch-item-name">Old Shoe</h2>
+            <p id="catch-item-desc" class="catch-item-desc">"Nobody knows how this got here."</p>
+            <div class="catch-rewards">
+              <span class="reward-pill cash-pill">+<span id="catch-value">10</span> CASH</span>
+              <span class="reward-pill exp-pill">+<span id="catch-exp">5</span> EXP</span>
+            </div>
+            <div class="catch-actions">
+              <button id="btn-catch-keep" class="pixel-btn btn-secondary" type="button">KEEP</button>
+              <button id="btn-catch-sell" class="pixel-btn btn-gold" type="button">SELL NOW</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+      </div>
+    </main>
+
+    <!-- BOTTOM CONTROLS & NAV -->
+    <footer class="bottom-dock">
+      <div class="action-row">
+        <button id="btn-fish" class="pixel-btn btn-fish" type="button">
+          <span class="btn-icon">🎣</span>
+          <span class="btn-text">FISH</span>
+        </button>
+        <button id="btn-reel" class="pixel-btn btn-reel" type="button" disabled>
+          <span class="btn-icon">🌀</span>
+          <span class="btn-text">REEL</span>
+        </button>
+      </div>
+
+      <nav class="nav-row" aria-label="Game Menus">
+        <button class="nav-btn" data-panel="inventory" type="button">
+          <span class="nav-icon">🎒</span>
+          <span class="nav-label">BAG</span>
+          <span id="nav-inv-count" class="nav-pill">0/30</span>
+        </button>
+        <button class="nav-btn" data-panel="shop" type="button">
+          <span class="nav-icon">🛒</span>
+          <span class="nav-label">SHOP</span>
+        </button>
+        <button class="nav-btn" data-panel="collection" type="button">
+          <span class="nav-icon">📖</span>
+          <span class="nav-label">BOOK</span>
+          <span id="nav-col-pct" class="nav-pill">0%</span>
+        </button>
+        <button class="nav-btn" data-panel="locations" type="button">
+          <span class="nav-icon">🗺️</span>
+          <span class="nav-label">SPOTS</span>
+        </button>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- MODAL PANEL CONTAINER -->
+  <div id="panel-backdrop" class="panel-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="panel-window">
+      <div class="panel-header">
+        <h2 id="panel-title" class="panel-title">INVENTORY</h2>
+        <button id="btn-panel-close" class="pixel-btn btn-close" type="button" aria-label="Close panel">X</button>
+      </div>
+      <div id="panel-body" class="panel-body"></div>
+    </div>
+  </div>
+
+  <!-- OFFLINE REWARDS MODAL -->
+  <div id="offline-modal" class="panel-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="panel-window compact-window">
+      <div class="panel-header">
+        <h2 class="panel-title">WELCOME BACK!</h2>
+      </div>
+      <div class="panel-body center-text">
+        <p class="offline-sub">While you were away (<span id="offline-time">0m</span>), your rod kept fishing recklessly!</p>
+        <div class="offline-rewards-box">
+          <div class="offline-stat">Caught: <strong id="offline-catches">0</strong> useless things</div>
+          <div class="offline-stat cash-text">Earned: <strong id="offline-cash">$0</strong></div>
+          <div class="offline-stat exp-text">EXP: <strong id="offline-exp">+0</strong></div>
+        </div>
+        <button id="btn-claim-offline" class="pixel-btn btn-gold wide-btn" type="button">CLAIM REWARDS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRM MODAL -->
+  <div id="confirm-modal" class="panel-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="panel-window compact-window">
+      <div class="panel-header">
+        <h2 class="panel-title">RESET SAVE?</h2>
+      </div>
+      <div class="panel-body center-text">
+        <p class="offline-sub">This will throw ALL your refrigerators, aliens, cash, and upgrades back into the ocean forever.</p>
+        <div class="confirm-actions">
+          <button id="btn-confirm-cancel" class="pixel-btn btn-secondary" type="button">CANCEL</button>
+          <button id="btn-confirm-yes" class="pixel-btn btn-danger" type="button">NUKE SAVE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
